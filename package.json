@@ -1,6 +1,6 @@
 {
   "name": "time-lane-grid",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A lightweight, dependency-free JavaScript timeline chart library.",
   "type": "module",
   "main": "./index.js",
@@ -18,7 +18,7 @@
     "type": "git",
     "url": "git+https://github.com/annie309409/time-lane-grid.git"
   },
-  "homepage": "https://github.com/annie309409/time-lane-grid",
+  "homepage": "https://annie309409.github.io/time-lane-grid/",
   "keywords": [
     "timeline",
     "javascript",
