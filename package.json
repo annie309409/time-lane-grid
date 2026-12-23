@@ -1,0 +1,29 @@
+{
+  "name": "time-lane-grid",
+  "version": "1.0.0",
+  "description": "A lightweight, dependency-free JavaScript timeline chart library.",
+  "type": "module",
+  "main": "./index.js",
+  "module": "./index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js", 
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/annie309409/time-lane-grid.git"
+  },
+  "homepage": "https://github.com/annie309409/time-lane-grid",
+  "keywords": [
+    "timeline",
+    "javascript",
+    "schedule",
+    "project-management",
+    "visualization"
+  ]
+}

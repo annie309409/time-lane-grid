@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f8fb">
+  <meta name="description" id="page-description" content="npm 또는 GitHub 기반 jsDelivr CDN으로 설치하는 가벼운 JavaScript 타임라인 라이브러리 time-lane-grid.">
+  <title id="page-title">time-lane-grid — 한눈에 보는 프로젝트 타임라인</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17243b; 
+      --muted: #6b7890;
+      --line: #e6eaf1;
+      --paper: #fff;
+      --canvas: #f7f8fb;
+      --blue: #4b67f5;
+      --mint: #d7f4e9;
+      --code: #111a2b;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: Inter, Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+    .topbar { height: 76px; border-bottom: 1px solid var(--line); background: #ffffffc9; }
+    .topbar-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -0.06em; }
+    .brand-mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: var(--blue); color: white; font-size: 17px; }
+    .nav { display: flex; align-items: center; gap: 30px; color: var(--muted); font-size: 13px; font-weight: 650; }
+    .nav a:hover { color: var(--blue); }
+    .nav .github-link { padding: 10px 15px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); }
+    .nav .language-toggle { padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; background: white; color: var(--ink); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .hero { padding: 88px 0 76px; }
+    .hero-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; align-items: center; gap: 55px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid #dfe5ff; border-radius: 999px; background: #f0f3ff; color: #435de4; font-size: 11px; font-weight: 750; letter-spacing: .04em; }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: #50c99b; box-shadow: 0 0 0 3px #50c99b25; }
+    h1 { margin: 22px 0 18px; max-width: 500px; font-size: clamp(42px, 5vw, 64px); line-height: 1.08; letter-spacing: -.065em; }
+    h1 em { color: var(--blue); font-style: normal; }
+    .hero-copy { max-width: 440px; color: var(--muted); font-size: 16px; line-height: 1.8; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 29px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 18px; border: 1px solid transparent; border-radius: 10px; font-size: 13px; font-weight: 750; transition: transform .18s, box-shadow .18s; }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary { background: var(--blue); color: #fff; box-shadow: 0 8px 18px #4b67f52e; }
+    .button-secondary { border-color: var(--line); background: white; }
+    .hero-note { margin-top: 17px; color: #8a94a6; font-size: 11px; }
+    .preview-window { position: relative; padding: 17px; border: 1px solid #e8ebf2; border-radius: 18px; background: white; box-shadow: 0 28px 70px #25355217; transform: rotate(1deg); }
+    .window-bar { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 17px; }
+    .window-dots { display: flex; gap: 5px; }
+    .window-dots i { width: 7px; height: 7px; display: block; border-radius: 50%; background: #e6eaf0; }
+    .window-label { color: #8993a5; font-size: 10px; font-weight: 650; }
+    .chart-card { overflow: hidden; border: 1px solid #e8ebf1; border-radius: 11px; background: #fff; }
+    .chart-heading { display: flex; align-items: center; justify-content: space-between; padding: 14px 15px 11px; }
+    .chart-title { font-size: 12px; font-weight: 750; }
+    .chart-subtitle { margin-top: 4px; color: #98a1b0; font-size: 9px; }
+    .chart-badge { padding: 6px 9px; border-radius: 7px; background: #f1f3ff; color: #566cf1; font-size: 9px; font-weight: 700; }
+    .chart-time-line { width: 100%; overflow-x: auto; }
+    .chart-time-line ul { min-width: 510px; }
+    .chart-time-line ul li:first-child { font-size: 9px; font-weight: 700; }
+    .chart-time-line ul li:not(:first-child) { font-size: 9px; color: #78849a; }
+    .chart-time-line .time-module { border-radius: 5px; font-weight: 700; }
+    .chart-legend { display: flex; gap: 15px; padding: 13px 15px 14px; color: #7d8798; font-size: 9px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 7px; height: 7px; border-radius: 2px; }
+    .float-tag { position: absolute; right: -25px; bottom: 45px; padding: 10px 13px; border: 1px solid #e8ebf1; border-radius: 10px; background: white; box-shadow: 0 10px 25px #25355212; color: #526078; font-size: 10px; font-weight: 700; transform: rotate(-2deg); }
+    .float-tag span { margin-right: 5px; color: #30b781; }
+    .section { padding: 78px 0; border-top: 1px solid var(--line); }
+    .section-heading { max-width: 590px; margin: 0 auto 38px; text-align: center; }
+    .section-kicker { color: var(--blue); font-size: 10px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h2 { margin: 11px 0 10px; font-size: clamp(27px, 3vw, 36px); letter-spacing: -.055em; }
+    .section-heading p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .feature { padding: 23px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper); }
+    .feature-icon { width: 34px; height: 34px; display: grid; place-items: center; margin-bottom: 17px; border-radius: 10px; background: #f0f3ff; color: var(--blue); font-size: 15px; font-weight: 800; }
+    .feature h3 { margin: 0 0 8px; font-size: 14px; letter-spacing: -.02em; }
+    .feature p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.75; }
+    .playground-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+    .playground-pane { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: white; }
+    .playground-toolbar { min-height: 59px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 15px; border-bottom: 1px solid var(--line); }
+    .playground-toolbar strong { display: block; font-size: 11px; }
+    .playground-toolbar small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
+    .playground-toolbar button { flex-shrink: 0; padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; background: white; color: #536078; font-size: 9px; cursor: pointer; }
+    .playground-editor { display: block; width: 100%; min-height: 460px; resize: vertical; padding: 16px; border: 0; outline: 0; background: var(--code); color: #d8e1ef; font: 10px/1.75 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2; white-space: pre; }
+    .playground-output { display: block; width: 100%; min-height: 460px; border: 0; background: white; }
+    .playground-output .time-module { border-radius: 4px; font-weight: 700; }
+    .playground-status { min-height: 35px; padding: 10px 14px; border-top: 1px solid var(--line); color: #298563; font-size: 10px; }
+    .playground-status.is-error { color: #c14949; }
+    .playground-help { margin-top: 12px; color: var(--muted); font-size: 10px; line-height: 1.7; }
+    .install-tag { padding: 5px 8px; border-radius: 6px; background: #f0f3ff; color: #566cf1; font-size: 9px; font-weight: 750; }
+    .guide-mini-code { overflow-x: auto; margin: 0; padding: 11px 12px; border-radius: 8px; background: var(--code); color: #d8e1ef; font: 10px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .quick-builder { display: grid; grid-template-columns: 230px minmax(0, 1fr); overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: white; }
+    .builder-nav { padding: 14px; border-right: 1px solid var(--line); background: #fafbfc; }
+    .builder-step-button { width: 100%; display: flex; align-items: center; gap: 10px; margin-bottom: 6px; padding: 10px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); text-align: left; font-size: 11px; font-weight: 750; cursor: pointer; }
+    .builder-step-button b { width: 24px; height: 24px; display: grid; place-items: center; flex-shrink: 0; border-radius: 7px; background: #edf1f7; font-size: 10px; }
+    .builder-step-button.is-active { background: #eef2ff; color: #435de4; }
+    .builder-step-button.is-active b { background: var(--blue); color: white; }
+    .builder-main { min-width: 0; }
+    .builder-panel { display: none; padding: 22px; }
+    .builder-panel.is-active { display: block; }
+    .builder-panel h3 { margin: 0 0 6px; font-size: 16px; }
+    .builder-panel > p { margin: 0 0 16px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .builder-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .builder-field { min-width: 0; }
+    .builder-field-full { grid-column: 1 / -1; }
+    .builder-field label { display: block; margin-bottom: 6px; color: #435067; font-size: 10px; font-weight: 800; }
+    .builder-field small { display: block; margin-top: 5px; color: #929dac; font-size: 9px; line-height: 1.5; }
+    .builder-field input, .builder-field select { width: 100%; height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; background: white; color: var(--ink); font-size: 11px; outline: none; }
+    .builder-field input:focus, .builder-field select:focus { border-color: #8998ff; box-shadow: 0 0 0 3px #8998ff20; }
+    .builder-preview-area { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(260px, .85fr); gap: 12px; margin-top: 16px; }
+    .builder-preview, .builder-code { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; }
+    .builder-preview-head, .builder-code-head { min-height: 42px; display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-bottom: 1px solid var(--line); color: #526078; font-size: 10px; font-weight: 750; }
+    .builder-preview-output { min-height: 190px; overflow-x: auto; padding: 12px; background: white; }
+    .builder-preview-output ul { min-width: 430px; }
+    .builder-code-output { max-height: 260px; overflow: auto; margin: 0; padding: 12px; background: var(--code); color: #d8e1ef; font: 9px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .load-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .load-option { display: block; position: relative; }
+    .load-option input { position: absolute; opacity: 0; }
+    .load-option span { min-height: 82px; display: block; padding: 13px; border: 1px solid var(--line); border-radius: 9px; color: var(--muted); cursor: pointer; }
+    .load-option strong { display: block; margin-bottom: 6px; color: var(--ink); font-size: 12px; }
+    .load-option input:checked + span { border-color: #8998ff; background: #f6f7ff; box-shadow: 0 0 0 2px #8998ff16; }
+    .event-builder { display: grid; gap: 8px; }
+    .event-row { display: grid; grid-template-columns: 1fr 1fr 1.2fr 1fr 1fr 34px; gap: 7px; align-items: end; }
+    .event-row input { width: 100%; height: 36px; padding: 0 8px; border: 1px solid var(--line); border-radius: 7px; font-size: 10px; }
+    .event-row button { width: 34px; height: 36px; border: 1px solid var(--line); border-radius: 7px; background: white; color: #c14949; cursor: pointer; }
+    .event-row-labels { display: grid; grid-template-columns: 1fr 1fr 1.2fr 1fr 1fr 34px; gap: 7px; color: #929dac; font-size: 9px; }
+    .builder-add { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: white; color: #526078; font-size: 10px; cursor: pointer; }
+    .builder-next { display: flex; justify-content: flex-end; margin-top: 16px; }
+    .code-card { overflow: hidden; border: 1px solid #29364b; border-radius: 13px; background: var(--code); box-shadow: 0 15px 35px #17243b14; }
+    .code-header { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid #ffffff12; color: #a9b5c8; font-size: 10px; }
+    .code-header button { padding: 6px 9px; border: 1px solid #ffffff24; border-radius: 6px; background: transparent; color: #d6deeb; font-size: 9px; cursor: pointer; }
+    pre { overflow: auto; margin: 0; padding: 19px; color: #d8e1ef; font: 11px/1.8 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2; }
+    .code-green { color: #a8e8ca; }
+    .code-yellow { color: #f5d894; }
+    .code-pink { color: #f4a8c7; }
+    .options-section { background: #fff; }
+    .options-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: #fafbfc; padding:15px;}
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 11px; }
+    th, td { padding: 13px 16px; border-bottom: 1px solid #edf0f4; white-space: nowrap; padding:5px;}
+    th { background: #fafbfc; color: #8590a2; font-size: 9px; font-weight: 750; letter-spacing: .04em;}
+    td { color: #59667b; }
+    td:first-child { color: #263650; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .type-pill { display: inline-block; padding: 3px 7px; border-radius: 5px; background: #f0f3ff; color: #5b6fe4; font-size: 9px; }
+    .note-box { margin-top: 15px; padding: 13px 15px; border: 1px solid #e4eee9; border-radius: 9px; background: #f6fbf8; color: #61796e; font-size: 10px; line-height: 1.7; }
+    .cta { padding: 60px 0; }
+    .cta-box { display: flex; align-items: center; justify-content: space-between; gap: 25px; padding: 30px 34px; border-radius: 16px; background: #17243b; color: white; }
+    .cta-box h2 { margin: 0 0 7px; font-size: 23px; }
+    .cta-box p { margin: 0; color: #abb6c8; font-size: 12px; }
+    .cta-box .button { flex-shrink: 0; background: #fff; color: #263650; }
+    footer { padding: 22px 0; border-top: 1px solid var(--line); color: #929bac; font-size: 10px; }
+    .footer-inner { display: flex; justify-content: space-between; }
+
+    @media (max-width: 820px) {
+      .hero-grid { display: flex; flex-wrap: wrap; gap: 42px; }
+      .hero-copy { max-width: 580px; }
+      .preview-window { width: min(100%, 620px); margin: 0 auto; transform: none; }
+      .float-tag { right: -8px; }
+      .playground-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .code-header{padding: 10px 0px;}
+      .code-card{ padding: 0px 10px;}
+      .quickstart{padding: 10px 0px;}
+      .wrap { width: min(100% - 32px, 500px); }
+      .topbar { height: 64px; }
+      .nav { gap: 14px; }
+      .nav a:not(.github-link) { display: none; }
+      .nav .github-link { padding: 8px 11px; font-size: 11px; }
+      .hero { padding: 60px 0 54px; }
+      h1 { font-size: 45px; }
+      .hero-copy { font-size: 14px; }
+      .preview-window { padding: 12px; }
+      .chart-time-line ul { min-width: 460px; }
+      .float-tag { right: 3px; bottom: 28px; }
+      .section { padding: 58px 0; }
+      .feature-grid { grid-template-columns: 1fr; }
+      .feature { padding: 19px; }
+      .quick-builder { grid-template-columns: 1fr; }
+      .builder-nav { display: flex; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      .builder-step-button { width: auto; min-width: 145px; margin: 0 6px 0 0; }
+      .builder-fields, .builder-preview-area, .load-options { grid-template-columns: 1fr; }
+      .event-row, .event-row-labels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .event-row-labels { display: none; }
+      .playground-editor, .playground-output { min-height: 360px; }
+      .cta { padding: 38px 0; }
+      .cta-box { align-items: flex-start; flex-direction: column; padding: 25px; }
+      .footer-inner { gap: 10px; flex-direction: column; }
+      pre { font-size: 10px; padding: 15px; }
+      .cta-box>div{margin: 0 auto;}
+      .cta-box .button{width: 100%;}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#" aria-label="time-lane-grid 홈" data-i18n-aria="brand.label"><span class="brand-mark">t</span>time-lane-grid</a>
+      <nav class="nav" aria-label="주요 메뉴" data-i18n-aria="nav.label">
+        <a href="#features" data-i18n="nav.features">특징</a>
+        <a href="#playground" data-i18n="nav.playground">실시간 미리보기</a>
+        <a href="#guide" data-i18n="nav.guide">설치 방법</a>
+        <a href="#options" data-i18n="nav.options">옵션</a>
+        <a class="github-link" href="https://github.com/annie309409/time-lane-grid" target="_blank" rel="noreferrer" data-i18n="nav.github">GitHub 보기 ↗</a>
+        <button type="button" class="language-toggle" id="language-toggle" aria-label="언어 변경">English</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> <span data-i18n="hero.eyebrow">순수 JavaScript · 의존성 없음</span></div>
+          <h1 data-i18n-html="hero.title">시간의 흐름을<br><em>한눈에</em> 그리다.</h1>
+          <p class="hero-copy" data-i18n="hero.copy">time-lane-grid은 프로젝트 일정과 이벤트를 직관적인 타임라인으로 보여주는 가벼운 JavaScript 라이브러리입니다. 필요한 데이터만 넣고, 나만의 시간표를 만들어보세요.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#guide"><span data-i18n="hero.start">빠르게 시작하기</span> <span aria-hidden="true">&nbsp;↓</span></a>
+            <a class="button button-secondary" href="#playground" data-i18n="hero.try">코드 수정해보기</a>
+          </div>
+          <p class="hero-note" data-i18n="hero.note">코드를 고치면 차트가 오른쪽에서 바로 바뀝니다.</p>
+        </div>
+
+        <div class="preview-window" id="preview">
+          <div class="window-bar">
+            <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span class="window-label" data-i18n="preview.windowLabel">실시간 미리보기 / 프로젝트 로드맵</span>
+          </div>
+          <div class="chart-card">
+            <div class="chart-heading">
+              <div><div class="chart-title" data-i18n="preview.title">제품 출시 로드맵</div><div class="chart-subtitle" data-i18n="preview.subtitle">2025년 1월 · 주간 계획</div></div>
+              <span class="chart-badge" data-i18n="preview.badge">5개 트랙</span>
+            </div>
+            <div class="chart-time-line" aria-label="제품 출시 로드맵 타임라인" data-i18n-aria="preview.chartLabel"></div>
+            <div class="chart-legend">
+              <span class="legend-item"><i class="legend-dot" style="background:#8998ff"></i><span data-i18n="preview.planning">기획</span></span>
+              <span class="legend-item"><i class="legend-dot" style="background:#58c99d"></i><span data-i18n="preview.development">개발</span></span>
+              <span class="legend-item"><i class="legend-dot" style="background:#ffb66d"></i><span data-i18n="preview.launch">출시</span></span>
+            </div>
+          </div>
+          <div class="float-tag"><span>●</span><span data-i18n="preview.clickTip">일정을 클릭해 보세요</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="section-heading">
+          <span class="section-kicker" data-i18n="features.kicker">WHY time-lane-grid</span>
+          <h2 data-i18n="features.title">복잡한 일정도, 간단하게</h2>
+          <p data-i18n="features.intro">작은 프로젝트부터 여러 작업 트랙까지. 필요한 만큼 설정하고 한눈에 살펴보세요.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature">
+            <div class="feature-icon">↗</div>
+            <h3 data-i18n="features.simpleTitle">가벼운 시작</h3>
+            <p data-i18n="features.simpleCopy">외부 의존성이나 빌드 과정 없이 ES 모듈로 불러와 사용할 수 있습니다.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">▦</div>
+            <h3 data-i18n="features.tracksTitle">트랙별 일정 관리</h3>
+            <p data-i18n="features.tracksCopy">카테고리 행마다 이벤트를 배치하고, 색상과 라벨로 일정을 구분합니다.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">⌁</div>
+            <h3 data-i18n="features.customTitle">간편한 커스터마이즈</h3>
+            <p data-i18n="features.customCopy">범위, 셀 높이, 테두리, 헤더 색상, 이벤트 모양을 옵션으로 조정합니다.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="playground">
+      <div class="wrap">
+        <div class="section-heading">
+          <span class="section-kicker" data-i18n="playground.kicker">실시간 코드 실험</span>
+          <h2 data-i18n="playground.title">코드를 바꾸고, 바로 확인하세요</h2>
+          <p data-i18n="playground.intro">왼쪽 JavaScript 예제의 설정을 수정하면 실제 라이브러리가 오른쪽 차트를 다시 그립니다.</p>
+        </div>
+        <div class="playground-grid">
+          <section class="playground-pane" aria-label="타임라인 JavaScript 예제 편집기" data-i18n-aria="playground.editorLabel">
+            <div class="playground-toolbar">
+              <div><strong data-i18n="playground.editorTitle">JavaScript 사용 예제</strong><small data-i18n="playground.editorHelp">data 객체와 mkTimeline 호출을 수정하세요</small></div>
+              <button type="button" id="reset-playground" data-i18n="playground.reset">예제 초기화</button>
+            </div>
+            <textarea class="playground-editor" id="playground-editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off">
+<!-- &lt;div class="chart-playground-output">&lt;/div> -->
+const data = {
+  options: {
+    title: 'week',
+    min: 1,
+    max: 7,
+    format: '',
+    category: ['기획', '디자인', '개발', 'QA'],
+    headerBg: '#263650',
+    headerCol: '#ffffff',
+    borderHdrCol: '#dce2ed',
+    borderCol: '#e8ecf2',
+    borderWidth: 1,
+    color: '#ffffff',
+    heights: 34,
+    cut: 8,
+    fontSize: 10,
+    click: (_ul, eventElement) => {
+      alert(`선택한 일정: ${eventElement.textContent}`)
+    },
+  },
+  data: [
+    { start: 1, end: 2, backgroundColor: '#8998ff', label: '기획', category: '기획' },
+    { start: 3.5, end: 6, backgroundColor: '#58c99d', label: '개발', category: '개발' },
+    { start: 2, end: 4, backgroundColor: '#7caddf', label: '디자인', category: '디자인' },
+    { start: 6, end: 7.5, backgroundColor: '#ffb66d', label: 'QA 테스트', category: 'QA' },
+    { start: 7.5, end: 8, backgroundColor: '#f1859b', label: '출시', category: '기획' }
+  ]
+};
+
+mkTimeline(data, document.querySelector('.chart-playground-output'));
+</textarea>
+          </section>
+          <section class="playground-pane" aria-label="타임라인 라이브 미리보기" data-i18n-aria="playground.previewLabel">
+            <div class="playground-toolbar">
+              <div><strong data-i18n="playground.previewTitle">실시간 미리보기</strong><small data-i18n="playground.previewHelp">입력한 설정으로 렌더링한 결과</small></div>
+              <span class="install-tag" data-i18n="playground.liveTag">실시간</span>
+            </div>
+            <div class="chart-playground-output playground-output" id="playground-chart"></div>
+
+            <div class="playground-status" id="playground-status" role="status" aria-live="polite" data-i18n="playground.status">미리보기를 준비하고 있습니다.</div>
+          </section>
+        </div>
+        <p class="playground-help" data-i18n="playground.note">JavaScript 예제는 이 페이지에서 실행됩니다. 신뢰할 수 있는 코드만 입력하세요. 오류가 있으면 미리보기 아래에 표시되며, “예제 초기화”로 복구할 수 있습니다.</p>
+      </div>
+    </section>
+
+    <section class="section" id="guide">
+      <div class="wrap">
+        <div class="section-heading">
+          <span class="section-kicker" data-i18n="guide.kicker">시작하기</span>
+          <h2 data-i18n="guide.title">프로젝트 환경에 맞게 설치하세요</h2>
+          <p data-i18n="guide.intro">번들러를 사용한다면 npm, 별도 설치 없이 브라우저에서 바로 쓰려면 jsDelivr을 선택하세요.</p>
+        </div>
+
+        <div class="quick-builder" id="quick-builder">
+          <nav class="builder-nav" aria-label="사용법 단계">
+            <button type="button" class="builder-step-button is-active" data-builder-step="1"><b>1</b><span data-i18n="builder.stepLoad">불러오기</span></button>
+            <button type="button" class="builder-step-button" data-builder-step="2"><b>2</b><span data-i18n="builder.stepContainer">표시 위치</span></button>
+            <button type="button" class="builder-step-button" data-builder-step="3"><b>3</b><span data-i18n="builder.stepAxis">제목과 시간</span></button>
+            <button type="button" class="builder-step-button" data-builder-step="4"><b>4</b><span data-i18n="builder.stepStyle">스타일 옵션</span></button>
+            <button type="button" class="builder-step-button" data-builder-step="5"><b>5</b><span data-i18n="builder.stepEvents">일정 데이터</span></button>
+          </nav>
+          <div class="builder-main">
+            <section class="builder-panel is-active" data-builder-panel="1">
+              <h3 data-i18n="builder.loadTitle">1. 라이브러리를 불러옵니다</h3>
+              <p data-i18n="builder.loadCopy">사용 중인 프로젝트에 맞는 방법 하나만 선택하세요.</p>
+              <div class="load-options">
+                <label class="load-option"><input type="radio" name="load-method" value="npm" checked><span><strong>npm</strong><code id="builder-npm-install">npm install time-lane-grid</code></span></label>
+                <label class="load-option"><input type="radio" name="load-method" value="cdn"><span><strong>jsDelivr CDN</strong><code>https://cdn.jsdelivr.net/.../index.js</code></span></label>
+              </div>
+              <div class="guide-mini-code" id="builder-load-code" style="margin-top:12px"><code>import { mkTimeline } from 'time-lane-grid';</code></div>
+              <div class="builder-next"><button type="button" class="button button-primary builder-go-next" data-next="2" data-i18n="builder.next">다음: 표시 위치</button></div>
+            </section>
+
+            <section class="builder-panel" data-builder-panel="2">
+              <h3 data-i18n="builder.containerTitle">2. 차트가 들어갈 위치를 만듭니다</h3>
+              <p data-i18n="builder.containerCopy">HTML에 아래 요소를 넣습니다. id는 mkTimeline의 두 번째 인자로 찾는 값과 같아야 합니다.</p>
+              <pre class="guide-mini-code"><code>&lt;div id="timeline"&gt;&lt;/div&gt;</code></pre>
+              <pre class="guide-mini-code" style="margin-top:8px"><code>const container = document.querySelector('#timeline');
+mkTimeline(data, container);</code></pre>
+              <div class="builder-next"><button type="button" class="button button-primary builder-go-next" data-next="3" data-i18n="builder.nextAxis">다음: 제목과 시간</button></div>
+            </section>
+
+            <section class="builder-panel" data-builder-panel="3">
+              <h3 data-i18n="builder.axisTitle">3. 제목과 시간 범위를 설정합니다</h3>
+              <p data-i18n="builder.axisCopy">아래 값을 바꾸면 왼쪽 미리보기와 오른쪽 생성 코드가 바로 바뀝니다.</p>
+              <div class="builder-fields">
+                <div class="builder-field"><label for="builder-title">title</label><input id="builder-title" value="프로젝트"><small data-i18n="builder.titleHelp">첫 번째 헤더에 표시되는 제목</small></div>
+                <div class="builder-field"><label for="builder-category">category</label><input id="builder-category" value="기획, 개발, 출시"><small data-i18n="builder.categoryHelp">쉼표로 카테고리 행 이름을 구분합니다</small></div>
+                <div class="builder-field"><label for="builder-min">min</label><input id="builder-min" type="number" value="0"><small data-i18n="builder.minHelp">시간 축의 시작 값</small></div>
+                <div class="builder-field"><label for="builder-max">max</label><input id="builder-max" type="number" value="12"><small data-i18n="builder.maxHelp">시간 축의 끝 값</small></div>
+              </div>
+              <div class="builder-preview-area">
+                <div class="builder-preview"><div class="builder-preview-head"><span data-i18n="builder.preview">미리보기</span></div><div class="builder-preview-output" id="builder-preview"></div></div>
+                <div class="builder-code"><div class="builder-code-head"><span data-i18n="builder.code">생성된 options</span></div><pre class="builder-code-output" id="builder-axis-code"></pre></div>
+              </div>
+              <div class="builder-next"><button type="button" class="button button-primary builder-go-next" data-next="4" data-i18n="builder.nextStyle">다음: 스타일</button></div>
+            </section>
+
+            <section class="builder-panel" data-builder-panel="4">
+              <h3 data-i18n="builder.styleTitle">4. 차트 모양을 정합니다</h3>
+              <p data-i18n="builder.styleCopy">자주 쓰는 옵션만 모았습니다. 나머지는 오른쪽 옵션 표에서 확인할 수 있습니다.</p>
+              <div class="builder-fields">
+                <div class="builder-field"><label for="builder-heights">heights</label><input id="builder-heights" type="number" min="20" value="36"><small data-i18n="builder.heightsHelp">각 행의 높이(px), 기본값 20</small></div>
+                <div class="builder-field"><label for="builder-cut">cut</label><input id="builder-cut" type="number" min="0" value="8"><small data-i18n="builder.cutHelp">일정 높이에서 뺄 여백(px), 기본값 0</small></div>
+                <div class="builder-field"><label for="builder-header-bg">headerBg</label><input id="builder-header-bg" type="color" value="#263650"><small data-i18n="builder.headerBgHelp">헤더 행의 배경색</small></div>
+                <div class="builder-field"><label for="builder-header-col">headerCol</label><input id="builder-header-col" type="color" value="#ffffff"><small data-i18n="builder.headerColHelp">헤더 행의 글자색</small></div>
+                <div class="builder-field"><label for="builder-border-col">borderCol</label><input id="builder-border-col" type="color" value="#e5e9f0"><small data-i18n="builder.borderColHelp">본문 격자선 색상</small></div>
+                <div class="builder-field"><label for="builder-border-width">borderWidth</label><input id="builder-border-width" type="number" min="0" value="1"><small data-i18n="builder.borderWidthHelp">격자선 두께(px)</small></div>
+                <div class="builder-field"><label for="builder-font-size">fontSize</label><input id="builder-font-size" type="number" min="8" value="11"><small data-i18n="builder.fontSizeHelp">차트 글자 크기(px), 기본값 12</small></div>
+                <div class="builder-field"><label for="builder-event-color">color</label><input id="builder-event-color" type="color" value="#ffffff"><small data-i18n="builder.eventColorHelp">일정 기본 글자색</small></div>
+              </div>
+              <div class="builder-preview-area">
+                <div class="builder-preview"><div class="builder-preview-head"><span data-i18n="builder.preview">미리보기</span></div><div class="builder-preview-output" id="builder-style-preview"></div></div>
+                <div class="builder-code"><div class="builder-code-head"><span data-i18n="builder.code">생성된 options</span></div><pre class="builder-code-output" id="builder-style-code"></pre></div>
+              </div>
+              <div class="builder-next"><button type="button" class="button button-primary builder-go-next" data-next="5" data-i18n="builder.nextEvents">다음: 일정 데이터</button></div>
+            </section>
+
+            <section class="builder-panel" data-builder-panel="5">
+              <h3 data-i18n="builder.eventsTitle">5. 일정 데이터를 추가합니다</h3>
+              <p data-i18n="builder.eventsCopy">start와 end는 시간 축 값이고, category는 위에서 만든 행 이름과 정확히 일치해야 합니다.</p>
+              <div class="event-builder">
+                <div class="event-row-labels"><span>start</span><span>end</span><span>category</span><span>label</span><span>backgroundColor</span><span></span></div>
+                <div id="builder-events"></div>
+                <button type="button" class="builder-add" id="builder-add-event" data-i18n="builder.addEvent">+ 일정 추가</button>
+              </div>
+              <div class="builder-preview-area">
+                <div class="builder-preview"><div class="builder-preview-head"><span data-i18n="builder.preview">미리보기</span></div><div class="builder-preview-output" id="builder-events-preview"></div></div>
+                <div class="builder-code"><div class="builder-code-head"><span data-i18n="builder.completeCode">완성된 코드</span><button type="button" class="copy-button" data-copy="builder-complete-code">copy</button></div><pre class="builder-code-output" id="builder-complete-code"></pre></div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="section options-section" id="options">
+      <div class="wrap">
+        <div class="section-heading">
+          <span class="section-kicker" data-i18n="options.kicker">설정</span>
+          <h2 data-i18n="options.title">필요한 만큼 세팅하세요</h2>
+          <p data-i18n="options.intro">`options`에서 시간 범위와 표시 스타일을, 각 데이터 항목에서 일정 내용을 설정합니다.</p>
+        </div>
+        <div class="options-table-wrap">
+          <table>
+            <thead><tr><th data-i18n="options.colGroup">구분</th><th data-i18n="options.colName">옵션 / 필드</th><th data-i18n="options.colType">타입</th><th data-i18n="options.colDescription">설명</th></tr></thead>
+            <tbody>
+              <tr><td>options</td><td>min, max</td><td><span class="type-pill">number</span></td><td data-i18n="options.rowRange">시간 축 범위. 기본 예제는 0–23으로 설정합니다.</td></tr>
+              <tr><td>options</td><td>category</td><td><span class="type-pill">array</span></td><td data-i18n="options.rowCategory">차트에 표시할 카테고리 행의 값 목록.</td></tr>
+              <tr><td>options</td><td>title, format</td><td><span class="type-pill">string</span></td><td data-i18n="options.rowTitleFormat">첫 헤더 제목과 시간 셀 표시 형식. format의 *은 시간 값으로 치환됩니다.</td></tr>
+              <tr><td>options</td><td>heights, cut</td><td><span class="type-pill">number</span></td><td data-i18n="options.rowHeights">행 높이(px)와 이벤트 높이에서 뺄 여백(px).</td></tr>
+              <tr><td>options</td><td>headerBg, headerCol</td><td><span class="type-pill">color</span></td><td data-i18n="options.rowHeaderColors">헤더 행 배경색과 글자색.</td></tr>
+              <tr><td>options</td><td>borderCol, borderHdrCol, borderWidth, borderStyle</td><td><span class="type-pill">style</span></td><td data-i18n="options.rowBorders">본문/헤더 테두리 색상, 두께(px), 선 스타일.</td></tr>
+              <tr><td>options</td><td>color, fontSize, shape</td><td><span class="type-pill">style</span></td><td data-i18n="options.rowEventStyle">이벤트 기본 글자색, 크기(px), CSS clip-path 모양.</td></tr>
+              <tr><td>options</td><td>click</td><td><span class="type-pill">function</span></td><td data-i18n="options.rowClick">이벤트 클릭 콜백. `(ul, eventElement)`을 전달합니다.</td></tr>
+              <tr><td data-i18n="options.dataItem">data item</td><td>start, end, category</td><td><span class="type-pill">number</span></td><td data-i18n="options.rowEventTiming">이벤트 시작/끝 값과 options.category에 등록된 행 값.</td></tr>
+              <tr><td data-i18n="options.dataItem">data item</td><td>label, backgroundColor, color</td><td><span class="type-pill">string</span></td><td data-i18n="options.rowEventDetails">이벤트 라벨, 배경색, 선택 글자색(생략 시 기본 color 사용).</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note-box" data-i18n="options.note">참고: category에는 일정에서 사용할 모든 값을 등록하세요. 각 일정은 동일한 category 값의 행에 표시됩니다.</div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="wrap">
+        <div class="cta-box">
+          <div><h2 data-i18n="cta.title">지금 타임라인을 만들어보세요.</h2><p data-i18n="cta.copy">파일 하나와 데이터만 있으면 바로 시작할 수 있습니다.</p></div>
+          <a class="button" href="#guide"><span data-i18n="cta.link">사용법 다시 보기</span>&nbsp; ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner"><span data-i18n="footer.brand">© 2025 time-lane-grid · 가볍게 그리는 일정</span><span data-i18n="footer.tagline">일정을 한눈에.</span></div>
+  </footer>
+
+  <script type="module">
+    import { mkTimeline } from './index.js';
+
+    const translations = {
+      ko: {
+        'brand.label': 'time-lane-grid 홈',
+        'nav.label': '주요 메뉴',
+        'nav.features': '특징',
+        'nav.playground': '실시간 미리보기',
+        'nav.guide': '설치 방법',
+        'nav.options': '옵션',
+        'nav.github': 'GitHub 보기 ↗',
+        'hero.title': '시간의 흐름을<br><em>한눈에</em> 그리다.',
+        'hero.eyebrow': '순수 JavaScript · 의존성 없음',
+        'hero.copy': 'time-lane-grid은 프로젝트 일정과 이벤트를 직관적인 타임라인으로 보여주는 가벼운 JavaScript 라이브러리입니다. 필요한 데이터만 넣고, 나만의 시간표를 만들어보세요.',
+        'hero.start': '빠르게 시작하기',
+        'hero.try': '코드 수정해보기',
+        'hero.note': '코드를 고치면 차트가 오른쪽에서 바로 바뀝니다.',
+        'preview.title': '제품 출시 로드맵',
+        'preview.windowLabel': '실시간 미리보기 / 프로젝트 로드맵',
+        'preview.subtitle': '2025년 1월 · 주간 계획',
+        'preview.badge': '5개 트랙',
+        'preview.chartLabel': '제품 출시 로드맵 타임라인',
+        'preview.planning': '기획',
+        'preview.development': '개발',
+        'preview.launch': '출시',
+        'preview.clickTip': '일정을 클릭해 보세요',
+        'features.kicker': 'time-lane-grid을 선택하는 이유',
+        'features.title': '복잡한 일정도, 간단하게',
+        'features.intro': '작은 프로젝트부터 여러 작업 트랙까지. 필요한 만큼 설정하고 한눈에 살펴보세요.',
+        'features.simpleTitle': '가벼운 시작',
+        'features.simpleCopy': '외부 의존성이나 빌드 과정 없이 ES 모듈로 불러와 사용할 수 있습니다.',
+        'features.tracksTitle': '트랙별 일정 관리',
+        'features.tracksCopy': '카테고리 행마다 이벤트를 배치하고, 색상과 라벨로 일정을 구분합니다.',
+        'features.customTitle': '간편한 커스터마이즈',
+        'features.customCopy': '범위, 셀 높이, 테두리, 헤더 색상, 이벤트 모양을 옵션으로 조정합니다.',
+        'playground.title': '코드를 바꾸고, 바로 확인하세요',
+        'playground.kicker': '실시간 코드 실험',
+        'playground.intro': '왼쪽 JavaScript 예제의 설정을 수정하면 실제 라이브러리가 오른쪽 차트를 다시 그립니다.',
+        'playground.editorLabel': '타임라인 JavaScript 예제 편집기',
+        'playground.editorTitle': 'JavaScript 사용 예제',
+        'playground.editorHelp': 'data 객체와 mkTimeline 호출을 수정하세요',
+        'playground.reset': '예제 초기화',
+        'playground.previewLabel': '타임라인 라이브 미리보기',
+        'playground.previewTitle': '실시간 미리보기',
+        'playground.liveTag': '실시간',
+        'playground.previewHelp': '입력한 설정으로 렌더링한 결과',
+        'playground.status': '미리보기를 준비하고 있습니다.',
+        'playground.note': 'JavaScript 예제는 이 페이지에서 실행됩니다. 신뢰할 수 있는 코드만 입력하세요. 오류가 있으면 미리보기 아래에 표시되며, “예제 초기화”로 복구할 수 있습니다.',
+        'guide.title': '프로젝트 환경에 맞게 설치하세요',
+        'guide.kicker': '시작하기',
+        'guide.intro': '번들러를 사용한다면 npm, 별도 설치 없이 브라우저에서 바로 쓰려면 jsDelivr을 선택하세요.',
+        'builder.stepLoad': '불러오기',
+        'builder.stepContainer': '표시 위치',
+        'builder.stepAxis': '제목과 시간',
+        'builder.stepStyle': '스타일 옵션',
+        'builder.stepEvents': '일정 데이터',
+        'builder.loadTitle': '1. 라이브러리를 불러옵니다',
+        'builder.loadCopy': '사용 중인 프로젝트에 맞는 방법 하나만 선택하세요.',
+        'builder.next': '다음: 표시 위치',
+        'builder.containerTitle': '2. 차트가 들어갈 위치를 만듭니다',
+        'builder.containerCopy': 'HTML에 아래 요소를 넣습니다. id는 mkTimeline의 두 번째 인자로 찾는 값과 같아야 합니다.',
+        'builder.nextAxis': '다음: 제목과 시간',
+        'builder.axisTitle': '3. 제목과 시간 범위를 설정합니다',
+        'builder.axisCopy': '아래 값을 바꾸면 왼쪽 미리보기와 오른쪽 생성 코드가 바로 바뀝니다.',
+        'builder.titleHelp': '첫 번째 헤더에 표시되는 제목',
+        'builder.categoryHelp': '쉼표로 카테고리 행 이름을 구분합니다',
+        'builder.minHelp': '시간 축의 시작 값',
+        'builder.maxHelp': '시간 축의 끝 값',
+        'builder.preview': '미리보기',
+        'builder.code': '생성된 options',
+        'builder.nextStyle': '다음: 스타일',
+        'builder.styleTitle': '4. 차트 모양을 정합니다',
+        'builder.styleCopy': '자주 쓰는 옵션만 모았습니다. 나머지는 오른쪽 옵션 표에서 확인할 수 있습니다.',
+        'builder.heightsHelp': '각 행의 높이(px), 기본값 20',
+        'builder.cutHelp': '일정 높이에서 뺄 여백(px), 기본값 0',
+        'builder.headerBgHelp': '헤더 행의 배경색',
+        'builder.headerColHelp': '헤더 행의 글자색',
+        'builder.borderColHelp': '본문 격자선 색상',
+        'builder.borderWidthHelp': '격자선 두께(px)',
+        'builder.fontSizeHelp': '차트 글자 크기(px), 기본값 12',
+        'builder.eventColorHelp': '일정 기본 글자색',
+        'builder.nextEvents': '다음: 일정 데이터',
+        'builder.eventsTitle': '5. 일정 데이터를 추가합니다',
+        'builder.eventsCopy': 'start와 end는 시간 축 값이고, category는 위에서 만든 행 이름과 정확히 일치해야 합니다.',
+        'builder.addEvent': '+ 일정 추가',
+        'builder.completeCode': '완성된 코드',
+        'code.project': '프로젝트',
+        'code.planning': '기획',
+        'options.title': '필요한 만큼 세팅하세요',
+        'options.kicker': '설정',
+        'options.intro': 'options에서 시간 범위와 표시 스타일을, 각 데이터 항목에서 일정 내용을 설정합니다.',
+        'options.colGroup': '구분',
+        'options.colName': '옵션 / 필드',
+        'options.colType': '타입',
+        'options.colDescription': '설명',
+        'options.rowRange': '시간 축 범위. 기본 예제는 0–23으로 설정합니다.',
+        'options.rowCategory': '차트에 표시할 카테고리 행의 값 목록.',
+        'options.rowTitleFormat': '첫 헤더 제목과 시간 셀 표시 형식. format의 *은 시간 값으로 치환됩니다.',
+        'options.rowHeights': '행 높이(px)와 이벤트 높이에서 뺄 여백(px).',
+        'options.rowHeaderColors': '헤더 행 배경색과 글자색.',
+        'options.rowBorders': '본문/헤더 테두리 색상, 두께(px), 선 스타일.',
+        'options.rowEventStyle': '이벤트 기본 글자색, 크기(px), CSS clip-path 모양.',
+        'options.rowClick': '이벤트 클릭 콜백. (ul, eventElement)을 전달합니다.',
+        'options.dataItem': '데이터 항목',
+        'options.rowEventTiming': '이벤트 시작/끝 값과 options.category에 등록된 행 값.',
+        'options.rowEventDetails': '이벤트 라벨, 배경색, 선택 글자색(생략 시 기본 color 사용).',
+        'options.note': '참고: category에는 일정에서 사용할 모든 값을 등록하세요. 각 일정은 동일한 category 값의 행에 표시됩니다.',
+        'cta.title': '지금 타임라인을 만들어보세요.',
+        'cta.copy': '파일 하나와 데이터만 있으면 바로 시작할 수 있습니다.',
+        'cta.link': '사용법 다시 보기',
+        'footer.brand': '© 2025 time-lane-grid · 가볍게 그리는 일정',
+        'footer.tagline': '일정을 한눈에.',
+        'page.title': 'time-lane-grid — 한눈에 보는 프로젝트 타임라인',
+        'page.description': 'npm 또는 jsDelivr CDN으로 사용할 수 있는 가벼운 JavaScript 타임라인 라이브러리 time-lane-grid.',
+        'language.label': '언어를 영어로 변경',
+        'copy.label': '복사',
+        'copy.done': '복사 완료!',
+        'playground.updated': '미리보기가 업데이트되었습니다.',
+        'playground.error': '미리보기 오류',
+        'playground.syntaxError': 'JavaScript 구문 오류가 발생했습니다.',
+        'playground.renderError': '타임라인 미리보기를 렌더링하지 못했습니다.',
+        'preview.eventAlert': '선택한 일정'
+      },
+      en: {
+        'brand.label': 'time-lane-grid home',
+        'nav.label': 'Main navigation',
+        'nav.features': 'Features',
+        'nav.playground': 'Live preview',
+        'nav.guide': 'Get started',
+        'nav.options': 'Options',
+        'nav.github': 'View on GitHub ↗',
+        'hero.title': 'See your schedule<br><em>at a glance.</em>',
+        'hero.eyebrow': 'VANILLA JAVASCRIPT · NO DEPENDENCIES',
+        'hero.copy': 'time-lane-grid is a lightweight JavaScript library for displaying project schedules and events on a clear timeline. Add your data and create a schedule that fits your needs.',
+        'hero.start': 'Get started',
+        'hero.try': 'Try the playground',
+        'hero.note': 'Edit the code and see the chart update instantly.',
+        'preview.title': 'Product launch roadmap',
+        'preview.windowLabel': 'LIVE PREVIEW / PROJECT ROADMAP',
+        'preview.subtitle': 'January 2025 · Weekly plan',
+        'preview.badge': '5 tracks',
+        'preview.chartLabel': 'Product launch roadmap timeline',
+        'preview.planning': 'Planning',
+        'preview.development': 'Development',
+        'preview.launch': 'Launch',
+        'preview.clickTip': 'Click an event to try it',
+        'features.kicker': 'WHY time-lane-grid',
+        'features.title': 'Complex schedules, made simple',
+        'features.intro': 'From small projects to multiple workstreams, configure what you need and see everything at a glance.',
+        'features.simpleTitle': 'Quick to get started',
+        'features.simpleCopy': 'Load it as an ES module with no external dependencies or build step.',
+        'features.tracksTitle': 'Organize by track',
+        'features.tracksCopy': 'Place events in category rows and distinguish schedules with colors and labels.',
+        'features.customTitle': 'Easy to customize',
+        'features.customCopy': 'Adjust the time range, row height, borders, header colors, and event shapes.',
+        'playground.title': 'Edit the code and see the result',
+        'playground.kicker': 'LIVE PLAYGROUND',
+        'playground.intro': 'Change the JavaScript example on the left to redraw the chart with the actual library.',
+        'playground.editorLabel': 'Timeline JavaScript example editor',
+        'playground.editorTitle': 'JavaScript example',
+        'playground.editorHelp': 'Edit the data object and mkTimeline call',
+        'playground.reset': 'Reset example',
+        'playground.previewLabel': 'Live timeline preview',
+        'playground.previewTitle': 'Live preview',
+        'playground.liveTag': 'LIVE',
+        'playground.previewHelp': 'Rendered with your current settings',
+        'playground.status': 'Preparing preview…',
+        'playground.note': 'The JavaScript example runs on this page. Enter only code you trust. Errors appear below the preview; select “Reset example” to restore the starter code.',
+        'guide.title': 'Choose how to add time-lane-grid',
+        'guide.kicker': 'GETTING STARTED',
+        'guide.intro': 'Use npm with a bundler, or load the library directly in a browser with jsDelivr.',
+        'builder.stepLoad': 'Load',
+        'builder.stepContainer': 'Container',
+        'builder.stepAxis': 'Title and time',
+        'builder.stepStyle': 'Style options',
+        'builder.stepEvents': 'Event data',
+        'builder.loadTitle': '1. Load the library',
+        'builder.loadCopy': 'Choose the method that matches your project.',
+        'builder.next': 'Next: Container',
+        'builder.containerTitle': '2. Create the chart container',
+        'builder.containerCopy': 'Add the element below to your HTML. Its id must match the value used as the second argument to mkTimeline.',
+        'builder.nextAxis': 'Next: Title and time',
+        'builder.axisTitle': '3. Set the title and time range',
+        'builder.axisCopy': 'Changing these values updates the preview and generated code immediately.',
+        'builder.titleHelp': 'Text shown in the first header cell',
+        'builder.categoryHelp': 'Separate category row names with commas',
+        'builder.minHelp': 'Starting value of the time axis',
+        'builder.maxHelp': 'Ending value of the time axis',
+        'builder.preview': 'Preview',
+        'builder.code': 'Generated options',
+        'builder.nextStyle': 'Next: Style',
+        'builder.styleTitle': '4. Set the chart style',
+        'builder.styleCopy': 'The frequently used options are shown below. See the options table for more settings.',
+        'builder.heightsHelp': 'Height of each row in px; default 20',
+        'builder.cutHelp': 'Padding subtracted from event height in px; default 0',
+        'builder.headerBgHelp': 'Header row background color',
+        'builder.headerColHelp': 'Header row text color',
+        'builder.borderColHelp': 'Grid border color',
+        'builder.borderWidthHelp': 'Grid border width in px',
+        'builder.fontSizeHelp': 'Chart font size in px; default 12',
+        'builder.eventColorHelp': 'Default event text color',
+        'builder.nextEvents': 'Next: Event data',
+        'builder.eventsTitle': '5. Add event data',
+        'builder.eventsCopy': 'start and end are time-axis values. category must exactly match a row name created above.',
+        'builder.addEvent': '+ Add event',
+        'builder.completeCode': 'Complete code',
+        'code.project': 'Project',
+        'code.planning': 'Planning',
+        'options.title': 'Configure your chart',
+        'options.kicker': 'CONFIGURATION',
+        'options.intro': 'Set the time range and display styles in options, and describe each event in the data array.',
+        'options.colGroup': 'Group',
+        'options.colName': 'Option / field',
+        'options.colType': 'Type',
+        'options.colDescription': 'Description',
+        'options.rowRange': 'Time-axis range. The example uses 0–23.',
+        'options.rowCategory': 'Values for the category rows displayed in the chart.',
+        'options.rowTitleFormat': 'First header title and time-cell format. The * in format is replaced with the time value.',
+        'options.rowHeights': 'Row height (px) and spacing subtracted from event height (px).',
+        'options.rowHeaderColors': 'Header row background and text colors.',
+        'options.rowBorders': 'Body/header border colors, width (px), and line style.',
+        'options.rowEventStyle': 'Default event text color, font size (px), and CSS clip-path shape.',
+        'options.rowClick': 'Event click callback. Receives (ul, eventElement).',
+        'options.dataItem': 'Data item',
+        'options.rowEventTiming': 'Event start/end values and a row value registered in options.category.',
+        'options.rowEventDetails': 'Event label, background color, and optional text color (uses color by default).',
+        'options.note': 'Tip: Add every category used by an event to category. Each event appears on the row with the matching category.',
+        'cta.title': 'Create your timeline.',
+        'cta.copy': 'Get started with a single file and your data.',
+        'cta.link': 'Review the guide',
+        'footer.brand': '© 2025 time-lane-grid · Schedules at a glance',
+        'footer.tagline': 'Plan at a glance.',
+        'page.title': 'time-lane-grid — Project timelines at a glance',
+        'page.description': 'A lightweight JavaScript timeline library available through npm or jsDelivr CDN.',
+        'language.label': 'Switch language to Korean',
+        'copy.label': 'Copy',
+        'copy.done': 'Copied!',
+        'playground.updated': 'Preview updated.',
+        'playground.error': 'Preview error',
+        'playground.syntaxError': 'JavaScript syntax error.',
+        'playground.renderError': 'Could not render the timeline preview.',
+        'preview.eventAlert': 'Selected event'
+      }
+    };
+
+    let currentLanguage = 'ko';
+    const languageToggle = document.querySelector('#language-toggle');
+    const playgroundEditor = document.querySelector('#playground-editor');
+    const playgroundChart = document.querySelector('#playground-chart');
+    const playgroundStatus = document.querySelector('#playground-status');
+    const resetPlayground = document.querySelector('#reset-playground');
+    const defaultPlaygroundCode = playgroundEditor.value;
+    const playgroundLabels = [
+      ['요구사항 정의', 'Requirements'],
+      ['프론트엔드 개발', 'Frontend development'],
+      ['API 연동', 'API integration'],
+      ['QA 테스트', 'QA testing'],
+      ['정식 출시', 'Launch'],
+      ['선택한 일정:', 'Selected event:'],
+      ['기획', 'Planning'],
+      ['디자인', 'Design'],
+      ['개발', 'Development']
+    ];
+
+    const getPlaygroundCode = (language) => {
+      if (language === 'ko') return defaultPlaygroundCode;
+      return playgroundLabels.reduce(
+        (code, [korean, english]) => code.replaceAll(korean, english),
+        defaultPlaygroundCode
+      );
+    };
+
+    const renderTimelinePreview = (language) => {
+      const isKorean = language === 'ko';
+      const chart = document.querySelector('.chart-time-line');
+      chart.replaceChildren();
+      mkTimeline({
+        options: {
+          max: 23,
+          min: 0,
+          format: 'W-*',
+          category: [1, 2, 3, 4, 5],
+          headerBg: '#263650',
+          headerCol: '#ffffff',
+          borderHdrCol: '#dce2ed',
+          borderCol: '#e8ecf2',
+          borderWidth: 1,
+          color: '#ffffff',
+          title: isKorean ? '트랙' : 'Track',
+          heights: 34,
+          cut: 8,
+          fontSize: 9,
+          shape: 'polygon(0% 0%, calc(100% - 12px) 0%, 100% 50%, calc(100% - 12px) 100%, 0% 100%)',
+          click: (_ul, eventElement) => {
+            window.alert(`${translations[language]['preview.eventAlert']}: ${eventElement.innerText}`);
+          }
+        },
+        data: [
+          { start: 1, end: 5, backgroundColor: '#8998ff', label: isKorean ? '요구사항 정의' : 'Requirements', category: 1 },
+          { start: 6, end: 12, backgroundColor: '#58c99d', label: isKorean ? '프론트엔드 개발' : 'Frontend development', category: 2 },
+          { start: 9, end: 15, backgroundColor: '#7caddf', label: isKorean ? 'API 연동' : 'API integration', category: 3 },
+          { start: 14, end: 19, backgroundColor: '#ffb66d', label: isKorean ? 'QA 테스트' : 'QA testing', category: 4, color: '#553a20' },
+          { start: 8, end: 10, backgroundColor: 'orange', label: 'ev89', category: 5, color: '#553a20' },
+          { start: 20, end: 24, backgroundColor: '#f1859b', label: isKorean ? '정식 출시' : 'Launch', category: 5 }
+        ]
+      }, chart);
+    };
+
+    const renderPlayground = () => {
+      playgroundChart.replaceChildren();
+      playgroundStatus.classList.remove('is-error');
+      window.mkTimeline = mkTimeline;
+
+      let scriptError;
+      const handleScriptError = (event) => {
+        scriptError = event.message || translations[currentLanguage]['playground.syntaxError'];
+      };
+      const runner = document.createElement('script');
+      runner.textContent = `(() => {
+    try {
+${playgroundEditor.value}
+    } catch (error) {
+      const status = document.querySelector('#playground-status');
+    status.textContent = \`${translations[currentLanguage]['playground.error']}: \${error.message}\`;
+      status.classList.add('is-error');
+    console.error(\`${translations[currentLanguage]['playground.renderError']}\`, error);
+    }
+  })();`;
+
+      window.addEventListener('error', handleScriptError, { once: true });
+      document.body.append(runner);
+      runner.remove();
+      window.removeEventListener('error', handleScriptError);
+      if (scriptError) {
+        playgroundStatus.textContent = `${translations[currentLanguage]['playground.error']}: ${scriptError}`;
+        playgroundStatus.classList.add('is-error');
+      } else if (!playgroundStatus.classList.contains('is-error')) {
+        playgroundStatus.textContent = translations[currentLanguage]['playground.updated'];
+      }
+    };
+
+    const updateCopyButtons = () => {
+      document.querySelectorAll('.copy-button').forEach((button) => {
+        const label = button.dataset.copyState === 'copied' ? 'copy.done' : 'copy.label';
+        button.textContent = translations[currentLanguage][label];
+      });
+    };
+
+    const setLanguage = (language) => {
+      const previousLanguage = currentLanguage;
+      const editorIsUnchanged = playgroundEditor.value === getPlaygroundCode(previousLanguage);
+      currentLanguage = language;
+
+      document.documentElement.lang = language;
+      document.querySelectorAll('[data-i18n]').forEach((element) => {
+        const translatedText = translations[language][element.dataset.i18n];
+        if (translatedText !== undefined) {
+          element.textContent = translatedText;
+        }
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach((element) => {
+        element.innerHTML = translations[language][element.dataset.i18nHtml];
+      });
+      document.querySelectorAll('[data-i18n-aria]').forEach((element) => {
+        element.setAttribute('aria-label', translations[language][element.dataset.i18nAria]);
+      });
+      document.querySelector('#page-title').textContent = translations[language]['page.title'];
+      document.querySelector('#page-description').content = translations[language]['page.description'];
+      languageToggle.textContent = language === 'ko' ? 'English' : '한국어';
+      languageToggle.setAttribute('aria-label', translations[language]['language.label']);
+      updateCopyButtons();
+      renderTimelinePreview(language);
+
+      if (previousLanguage !== language) {
+        const titleInput = document.querySelector('#builder-title');
+        const categoryInput = document.querySelector('#builder-category');
+        if (titleInput.value === (previousLanguage === 'ko' ? '프로젝트' : 'Project')) {
+          titleInput.value = language === 'ko' ? '프로젝트' : 'Project';
+        }
+        if (categoryInput.value === (previousLanguage === 'ko' ? '기획, 개발, 출시' : 'Planning, Development, Launch')) {
+          categoryInput.value = language === 'ko' ? '기획, 개발, 출시' : 'Planning, Development, Launch';
+        }
+
+        const valueMap = language === 'ko'
+          ? { 'Planning': '기획', 'Development': '개발', 'Launch': '출시', 'Requirements': '요구사항' }
+          : { '기획': 'Planning', '개발': 'Development', '출시': 'Launch', '요구사항': 'Requirements' };
+        document.querySelectorAll('.builder-event-row').forEach((row) => {
+          row.querySelectorAll('[data-event-field]').forEach((input) => {
+            const field = input.dataset.eventField;
+            if ((field === 'category' || field === 'label') && valueMap[input.value]) {
+              input.value = valueMap[input.value];
+            }
+          });
+        });
+        updateBuilderCode();
+      }
+
+      if (editorIsUnchanged && previousLanguage !== language) {
+        playgroundEditor.value = getPlaygroundCode(language);
+        renderPlayground();
+      }
+    };
+
+    const showBuilderStep = (step) => {
+      document.querySelectorAll('.builder-step-button').forEach((button) => {
+        button.classList.toggle('is-active', button.dataset.builderStep === String(step));
+      });
+      document.querySelectorAll('.builder-panel').forEach((panel) => {
+        panel.classList.toggle('is-active', panel.dataset.builderPanel === String(step));
+      });
+    };
+
+    document.querySelectorAll('.builder-step-button').forEach((button) => {
+      button.addEventListener('click', () => showBuilderStep(button.dataset.builderStep));
+    });
+    document.querySelectorAll('.builder-go-next').forEach((button) => {
+      button.addEventListener('click', () => showBuilderStep(button.dataset.next));
+    });
+
+    document.querySelectorAll('input[name="load-method"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        const code = radio.value === 'npm'
+          ? "import { mkTimeline } from 'time-lane-grid';"
+          : "import { mkTimeline } from 'https://cdn.jsdelivr.net/gh/annie309409/time-lane-grid@main/index.js';";
+        document.querySelector('#builder-load-code code').textContent = code;
+      });
+    });
+
+    const getCategories = () => document.querySelector('#builder-category').value
+      .split(',').map((value) => value.trim()).filter(Boolean);
+
+    const getBuilderConfig = () => {
+      const categories = getCategories();
+      return {
+        options: {
+          title: document.querySelector('#builder-title').value || 'Timeline',
+          min: Number(document.querySelector('#builder-min').value),
+          max: Number(document.querySelector('#builder-max').value),
+          category: categories,
+          format: '*',
+          heights: Number(document.querySelector('#builder-heights').value),
+          cut: Number(document.querySelector('#builder-cut').value),
+          headerBg: document.querySelector('#builder-header-bg').value,
+          headerCol: document.querySelector('#builder-header-col').value,
+          borderCol: document.querySelector('#builder-border-col').value,
+          borderHdrCol: document.querySelector('#builder-header-bg').value,
+          borderWidth: Number(document.querySelector('#builder-border-width').value),
+          borderStyle: 'solid',
+          color: document.querySelector('#builder-event-color').value,
+          fontSize: Number(document.querySelector('#builder-font-size').value)
+        },
+        data: Array.from(document.querySelectorAll('.builder-event-row')).map((row) => ({
+          start: Number(row.querySelector('[data-event-field="start"]').value),
+          end: Number(row.querySelector('[data-event-field="end"]').value),
+          category: row.querySelector('[data-event-field="category"]').value,
+          label: row.querySelector('[data-event-field="label"]').value,
+          backgroundColor: row.querySelector('[data-event-field="backgroundColor"]').value
+        }))
+      };
+    };
+
+    const renderBuilderPreview = (containerId) => {
+      const container = document.querySelector(containerId);
+      if (!container) return;
+      container.replaceChildren();
+      const config = getBuilderConfig();
+      mkTimeline(config, container);
+    };
+
+    const formatJson = (value) => JSON.stringify(value, null, 2)
+      .replace(/"([^"]+)":/g, '$1:')
+      .replace(/"([^"\\]*)"/g, "'$1'");
+
+    const updateBuilderCode = () => {
+      const config = getBuilderConfig();
+      const importLine = document.querySelector('input[name="load-method"]:checked').value === 'npm'
+        ? "import { mkTimeline } from 'time-lane-grid';"
+        : "import { mkTimeline } from 'https://cdn.jsdelivr.net/gh/annie309409/time-lane-grid@main/index.js';";
+      const axisCode = `options: ${formatJson(config.options)};`;
+      document.querySelector('#builder-axis-code').textContent = axisCode;
+      document.querySelector('#builder-style-code').textContent = formatJson(config.options);
+      document.querySelector('#builder-complete-code').textContent = `${importLine}\n\nconst data = ${formatJson(config)};\n\nconst container = document.querySelector('#timeline');\nmkTimeline(data, container);`;
+      renderBuilderPreview('#builder-preview');
+      renderBuilderPreview('#builder-style-preview');
+      renderBuilderPreview('#builder-events-preview');
+    };
+
+    const createEventRow = (event = null) => {
+      const categories = getCategories();
+      const row = document.createElement('div');
+      row.className = 'event-row builder-event-row';
+      row.innerHTML = `
+        <input type="number" data-event-field="start" value="${event?.start ?? 1}" aria-label="start">
+        <input type="number" data-event-field="end" value="${event?.end ?? 4}" aria-label="end">
+        <input type="text" data-event-field="category" value="${event?.category ?? categories[0] ?? ''}" aria-label="category">
+        <input type="text" data-event-field="label" value="${event?.label ?? '일정'}" aria-label="label">
+        <input type="color" data-event-field="backgroundColor" value="${event?.backgroundColor ?? '#8998ff'}" aria-label="backgroundColor">
+        <button type="button" class="remove-event" aria-label="일정 삭제">×</button>`;
+      row.querySelectorAll('input').forEach((input) => input.addEventListener('input', updateBuilderCode));
+      row.querySelector('.remove-event').addEventListener('click', () => {
+        row.remove();
+        updateBuilderCode();
+      });
+      document.querySelector('#builder-events').append(row);
+    };
+
+    document.querySelector('#builder-add-event').addEventListener('click', () => {
+      createEventRow();
+      updateBuilderCode();
+    });
+
+    document.querySelectorAll('#quick-builder input').forEach((input) => {
+      input.addEventListener('input', updateBuilderCode);
+    });
+
+    createEventRow({ start: 1, end: 4, category: '기획', label: '기획', backgroundColor: '#8998ff' });
+    createEventRow({ start: 4, end: 8, category: '개발', label: '개발', backgroundColor: '#58c99d' });
+    createEventRow({ start: 8, end: 11, category: '출시', label: '출시', backgroundColor: '#ffb66d' });
+    updateBuilderCode();
+
+    let playgroundUpdateTimer;
+    playgroundEditor.addEventListener('input', () => {
+      window.clearTimeout(playgroundUpdateTimer);
+      playgroundUpdateTimer = window.setTimeout(renderPlayground, 250);
+    });
+    resetPlayground.addEventListener('click', () => {
+      playgroundEditor.value = getPlaygroundCode(currentLanguage);
+      renderPlayground();
+    });
+
+    languageToggle.addEventListener('click', () => {
+      setLanguage(currentLanguage === 'ko' ? 'en' : 'ko');
+    });
+
+    setLanguage('ko');
+    renderPlayground();
+
+    document.querySelectorAll('.copy-button').forEach((button) => {
+        button.addEventListener('click',function(){
+          const dataFor =  this.getAttribute('data-copy');
+          const texts = document.querySelector(`#${dataFor}`).textContent;
+          navigator.clipboard.writeText(texts);
+          this.dataset.copyState = 'copied';
+          updateCopyButtons();
+          setTimeout(()=>{
+              delete this.dataset.copyState;
+              updateCopyButtons();
+          },500)
+        });
+    });
+  </script>
+</body>
+</html>
